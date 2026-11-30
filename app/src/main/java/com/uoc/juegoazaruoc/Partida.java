@@ -5,11 +5,13 @@ public class Partida {
     private final String fecha;
     private final int puntuacion;
     private final String resultado;
+    private final String ubicacion;
 
-    public Partida(String fecha, int puntuacion, String resultado) {
+    public Partida(String fecha, int puntuacion, String resultado, String ubicacion) {
         this.fecha = fecha;
         this.puntuacion = puntuacion;
         this.resultado = resultado;
+        this.ubicacion = ubicacion;
     }
 
     public int getId() {
@@ -32,8 +34,7 @@ public class Partida {
         return resultado;
     }
 
-    @Override
-    public String toString() {
-        return "📅 " + fecha + " | 🏆 Saldo: " + puntuacion + " (" + resultado + ")";
+    public String getUbicacion() {
+        return ubicacion;
     }
 }

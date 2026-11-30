@@ -1,3 +1,61 @@
 <resources>
     <string name="app_name">JuegoAzarUOC</string>
+    <string name="title_home">Inicio - Lucky UOC</string>
+    <string name="title_game">Sala de Juego</string>
+    <string name="title_help">Ayuda</string>
+
+    <string name="welcome_title">LUCKY UOC CASINO</string>
+    <string name="coins_loading">Monedas disponibles: Cargando...</string>
+    <string name="coins_available">Monedas disponibles: %1$d</string>
+    <string name="btn_play">¡JUGAR AHORA!</string>
+    <string name="history_title">🏆 Mejores Puntuaciones e Histórico (SQLite + RxJava):</string>
+    <string name="history_empty">Aún no hay partidas registradas. ¡Juega tu primera partida!</string>
+    <string name="history_item">📅 %1$s | 🏆 Saldo: %2$d (%3$s) | 📍 %4$s</string>
+
+    <string name="game_balance">Saldo: %1$d monedas</string>
+    <string name="game_prompt">¡Pulsa TIRAR para probar suerte!\n(Coste: 10 monedas)</string>
+    <string name="game_spinning">Girando rodillos...</string>
+    <string name="game_win">🎉 ¡PREMIO! Has ganado +%1$d monedas (Tiempo: %2$s)</string>
+    <string name="game_lose">❌ Sin premio (-10 monedas). ¡Sigue intentándolo!</string>
+    <string name="game_no_coins">Te has quedado a cero. ¡Recarga en el menú!</string>
+    <string name="btn_spin">🎰 TIRAR RODILLOS (-10 MONEDAS)</string>
+
+    <string name="btn_music_on">Música: ON</string>
+    <string name="btn_music_off">Música: OFF</string>
+    <string name="btn_select_music">Elegir música</string>
+    <string name="btn_save_screenshot">Guardar captura victoria</string>
+    <string name="btn_save_calendar">Guardar en calendario</string>
+
+    <string name="menu_home">Inicio / Ranking</string>
+    <string name="menu_game">Ir al Juego</string>
+    <string name="menu_help">Ayuda (WebView)</string>
+    <string name="menu_language">Idioma</string>
+    <string name="menu_reset_coins">Recargar 100 Monedas</string>
+    <string name="menu_exit">Salir de la App</string>
+
+    <string name="lang_system">Idioma del sistema</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_en">Inglés</string>
+    <string name="lang_changed">Idioma actualizado</string>
+
+    <string name="notif_channel_name">Victorias del juego</string>
+    <string name="notif_channel_desc">Notificaciones al conseguir una victoria</string>
+    <string name="notif_win_title">🏆 ¡Victoria en Lucky UOC!</string>
+    <string name="notif_win_text">Premio: +%1$d monedas | Resolución: %2$s</string>
+    <string name="notif_detail_title">Detalle de Victoria</string>
+    <string name="notif_detail_body">¡Enhorabuena! Has ganado +%1$d monedas.\nTiempo de resolución de la partida: %2$s\nSaldo actual: %3$d monedas.</string>
+
+    <string name="calendar_event_title">Victoria en Lucky UOC Casino</string>
+    <string name="calendar_event_desc">Premio obtenido: +%1$d monedas | Saldo: %2$d</string>
+    <string name="calendar_saved">Victoria guardada en el calendario</string>
+    <string name="calendar_error">No se pudo guardar en el calendario</string>
+    <string name="calendar_no_permission">Concede permiso de calendario para guardar la victoria</string>
+
+    <string name="screenshot_saved">Captura guardada correctamente</string>
+    <string name="screenshot_error">No se pudo guardar la captura</string>
+    <string name="location_unavailable">Ubicación no disponible</string>
+    <string name="coins_recharged">Saldo restablecido a 100 monedas</string>
+    <string name="db_error">Error al acceder a SQLite</string>
+    <string name="reward_label">Premio +%1$d</string>
+    <string name="no_reward_label">Sin premio</string>
 </resources>

@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">JuegoAzarUOC</string>
+    <string name="title_home">Home - Lucky UOC</string>
+    <string name="title_game">Game Room</string>
+    <string name="title_help">Help</string>
+
+    <string name="welcome_title">LUCKY UOC CASINO</string>
+    <string name="coins_loading">Available coins: Loading...</string>
+    <string name="coins_available">Available coins: %1$d</string>
+    <string name="btn_play">PLAY NOW!</string>
+    <string name="history_title">🏆 Top Scores &amp; History (SQLite + RxJava):</string>
+    <string name="history_empty">No games recorded yet. Play your first game!</string>
+    <string name="history_item">📅 %1$s | 🏆 Balance: %2$d (%3$s) | 📍 %4$s</string>
+
+    <string name="game_balance">Balance: %1$d coins</string>
+    <string name="game_prompt">Tap SPIN to try your luck!\n(Cost: 10 coins)</string>
+    <string name="game_spinning">Spinning reels...</string>
+    <string name="game_win">🎉 WIN! You earned +%1$d coins (Time: %2$s)</string>
+    <string name="game_lose">❌ No win (-10 coins). Keep trying!</string>
+    <string name="game_no_coins">Out of coins! Recharge from the menu.</string>
+    <string name="btn_spin">🎰 SPIN REELS (-10 COINS)</string>
+
+    <string name="btn_music_on">Music: ON</string>
+    <string name="btn_music_off">Music: OFF</string>
+    <string name="btn_select_music">Pick music</string>
+    <string name="btn_save_screenshot">Save win screenshot</string>
+    <string name="btn_save_calendar">Save to calendar</string>
+
+    <string name="menu_home">Home / Ranking</string>
+    <string name="menu_game">Go to Game</string>
+    <string name="menu_help">Help (WebView)</string>
+    <string name="menu_language">Language</string>
+    <string name="menu_reset_coins">Recharge 100 Coins</string>
+    <string name="menu_exit">Exit App</string>
+
+    <string name="lang_system">System language</string>
+    <string name="lang_es">Spanish</string>
+    <string name="lang_en">English</string>
+    <string name="lang_changed">Language updated</string>
+
+    <string name="notif_channel_name">Game victories</string>
+    <string name="notif_channel_desc">Notifications when winning a game</string>
+    <string name="notif_win_title">🏆 Lucky UOC Victory!</string>
+    <string name="notif_win_text">Reward: +%1$d coins | Time: %2$s</string>
+    <string name="notif_detail_title">Victory Details</string>
+    <string name="notif_detail_body">Congratulations! You won +%1$d coins.\nGame resolution time: %2$s\nCurrent balance: %3$d coins.</string>
+
+    <string name="calendar_event_title">Lucky UOC Casino Victory</string>
+    <string name="calendar_event_desc">Reward won: +%1$d coins | Balance: %2$d</string>
+    <string name="calendar_saved">Victory saved to calendar</string>
+    <string name="calendar_error">Could not save to calendar</string>
+    <string name="calendar_no_permission">Grant calendar permission to save the victory</string>
+
+    <string name="screenshot_saved">Screenshot saved successfully</string>
+    <string name="screenshot_error">Could not save screenshot</string>
+    <string name="location_unavailable">Location unavailable</string>
+    <string name="coins_recharged">Balance reset to 100 coins</string>
+    <string name="db_error">Error accessing SQLite</string>
+    <string name="reward_label">Win +%1$d</string>
+    <string name="no_reward_label">No win</string>
+</resources>
