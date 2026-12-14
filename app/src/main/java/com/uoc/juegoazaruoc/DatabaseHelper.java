@@ -6,16 +6,19 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "juego_azar_uoc.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     private static final String TABLE_PLAYER = "jugador";
-    private static final String COL_PLAYER_ID = "id";
+    private static final String COL_USER_UID = "user_uid";
     private static final String COL_COINS = "monedas";
 
     private static final String TABLE_PARTIDAS = "partidas";
@@ -29,20 +32,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
+    private String getCurrentUserUid() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null && user.getUid() != null && !user.getUid().trim().isEmpty()) {
+            return user.getUid().trim();
+        }
+        return "local_default";
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
         String createPlayerTable = "CREATE TABLE " + TABLE_PLAYER + " (" +
-                COL_PLAYER_ID + " INTEGER PRIMARY KEY, " +
+                COL_USER_UID + " TEXT PRIMARY KEY, " +
                 COL_COINS + " INTEGER)";
         db.execSQL(createPlayerTable);
 
-        ContentValues values = new ContentValues();
-        values.put(COL_PLAYER_ID, 1);
-        values.put(COL_COINS, 100);
-        db.insert(TABLE_PLAYER, null, values);
-
         String createPartidasTable = "CREATE TABLE " + TABLE_PARTIDAS + " (" +
                 COL_PARTIDA_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_USER_UID + " TEXT, " +
                 COL_FECHA + " TEXT, " +
                 COL_PUNTUACION + " INTEGER, " +
                 COL_RESULTADO + " TEXT, " +
@@ -58,26 +65,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public int getPlayerCoins() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT " + COL_COINS + " FROM " + TABLE_PLAYER + " WHERE " + COL_PLAYER_ID + " = 1", null);
+        String uid = getCurrentUserUid();
+        SQLiteDatabase db = this.getWritableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT " + COL_COINS + " FROM " + TABLE_PLAYER + " WHERE " + COL_USER_UID + " = ?",
+                new String[]{uid}
+        );
         int coins = 100;
         if (cursor.moveToFirst()) {
             coins = cursor.getInt(0);
+        } else {
+            ContentValues values = new ContentValues();
+            values.put(COL_USER_UID, uid);
+            values.put(COL_COINS, 100);
+            db.insertWithOnConflict(TABLE_PLAYER, null, values, SQLiteDatabase.CONFLICT_IGNORE);
         }
         cursor.close();
         return coins;
     }
 
     public void updatePlayerCoins(int newCoins) {
+        String uid = getCurrentUserUid();
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
+        values.put(COL_USER_UID, uid);
         values.put(COL_COINS, newCoins);
-        db.update(TABLE_PLAYER, values, COL_PLAYER_ID + " = 1", null);
+        db.insertWithOnConflict(TABLE_PLAYER, null, values, SQLiteDatabase.CONFLICT_REPLACE);
     }
 
     public void insertPartida(Partida partida) {
+        String uid = getCurrentUserUid();
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
+        values.put(COL_USER_UID, uid);
         values.put(COL_FECHA, partida.getFecha());
         values.put(COL_PUNTUACION, partida.getPuntuacion());
         values.put(COL_RESULTADO, partida.getResultado());
@@ -86,10 +106,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public List<Partida> getBestPartidas() {
+        String uid = getCurrentUserUid();
         List<Partida> lista = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_PARTIDAS +
-                " ORDER BY " + COL_PUNTUACION + " DESC LIMIT 20", null);
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM " + TABLE_PARTIDAS +
+                        " WHERE " + COL_USER_UID + " = ?" +
+                        " ORDER BY " + COL_PUNTUACION + " DESC LIMIT 20",
+                new String[]{uid}
+        );
 
         if (cursor.moveToFirst()) {
             do {

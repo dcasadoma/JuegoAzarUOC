@@ -1,14 +1,32 @@
 <resources>
     <string name="app_name">JuegoAzarUOC</string>
+    <string name="title_login">Acceso Multijugador - Lucky UOC</string>
     <string name="title_home">Inicio - Lucky UOC</string>
     <string name="title_game">Sala de Juego</string>
     <string name="title_help">Ayuda</string>
 
     <string name="welcome_title">LUCKY UOC CASINO</string>
+    <string name="login_subtitle">Inicia sesión con tu cuenta de Google para competir en el Top 10 global y luchar por el Premio Común.</string>
+    <string name="btn_google_signin">🔐 Iniciar sesión con Google</string>
+    <string name="login_loading">Conectando con Firebase...</string>
+    <string name="login_success">¡Bienvenido, %1$s!</string>
+    <string name="login_error">Error al iniciar sesión con Google: %1$s</string>
+    <string name="player_logged_as">👤 Jugador: %1$s</string>
+
+    <string name="common_pot_loading">💰 Premio Común: Cargando...</string>
+    <string name="common_pot_label">💰 Premio Común: %1$d monedas</string>
+    <string name="syncing_result">Sincronizando con Firebase...</string>
+    <string name="firebase_error">Error de conexión con Firebase</string>
+
     <string name="coins_loading">Monedas disponibles: Cargando...</string>
     <string name="coins_available">Monedas disponibles: %1$d</string>
     <string name="btn_play">¡JUGAR AHORA!</string>
-    <string name="history_title">🏆 Mejores Puntuaciones e Histórico (SQLite + RxJava):</string>
+    <string name="history_title">🏆 Ranking y Puntuaciones:</string>
+    <string name="tab_top_ten">🌍 Top 10 Global</string>
+    <string name="tab_local_history">📱 Local SQLite</string>
+    <string name="btn_refresh">Refrescar</string>
+    <string name="top_ten_empty">Aún no hay victorias en el Top 10 global. ¡Sé el primero!</string>
+    <string name="top_ten_item">#%1$d 👤 %2$s | 🏆 %3$d | 🎁 +%4$d | 📍 %5$s</string>
     <string name="history_empty">Aún no hay partidas registradas. ¡Juega tu primera partida!</string>
     <string name="history_item">📅 %1$s | 🏆 Saldo: %2$d (%3$s) | 📍 %4$s</string>
 
@@ -16,7 +34,9 @@
     <string name="game_prompt">¡Pulsa TIRAR para probar suerte!\n(Coste: 10 monedas)</string>
     <string name="game_spinning">Girando rodillos...</string>
     <string name="game_win">🎉 ¡PREMIO! Has ganado +%1$d monedas (Tiempo: %2$s)</string>
+    <string name="game_win_with_pot">🎉 ¡BOTE COMÚN! +%1$d monedas (+%2$d del Premio Común) | %3$s</string>
     <string name="game_lose">❌ Sin premio (-10 monedas). ¡Sigue intentándolo!</string>
+    <string name="game_lose_with_pot">❌ Sin premio (-10 monedas). ¡+10 sumadas al Premio Común (%1$d)!</string>
     <string name="game_no_coins">Te has quedado a cero. ¡Recarga en el menú!</string>
     <string name="btn_spin">🎰 TIRAR RODILLOS (-10 MONEDAS)</string>
 
@@ -31,7 +51,9 @@
     <string name="menu_help">Ayuda (WebView)</string>
     <string name="menu_language">Idioma</string>
     <string name="menu_reset_coins">Recargar 100 Monedas</string>
+    <string name="menu_logout">Cerrar sesión (Google)</string>
     <string name="menu_exit">Salir de la App</string>
+    <string name="logout_success">Sesión cerrada correctamente</string>
 
     <string name="lang_system">Idioma del sistema</string>
     <string name="lang_es">Español</string>

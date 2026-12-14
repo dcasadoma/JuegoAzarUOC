@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permisos requeridos para ubicación, calendario, notificaciones y vibración -->
+    <!-- Permisos de red (Firebase / Retrofit), ubicación, calendario, notificaciones y vibración -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -24,15 +26,20 @@
             android:name="com.uoc.juegoazaruoc.MusicService"
             android:exported="false" />
 
-        <!-- Pantalla de bienvenida y ranking -->
+        <!-- Pantalla de autenticación con Google en Firebase (entrada principal) -->
         <activity
-            android:name="com.uoc.juegoazaruoc.MainActivity"
+            android:name="com.uoc.juegoazaruoc.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Pantalla de bienvenida, Top 10 Global y ranking local -->
+        <activity
+            android:name="com.uoc.juegoazaruoc.MainActivity"
+            android:exported="false" />
 
         <!-- Pantalla principal del juego -->
         <activity

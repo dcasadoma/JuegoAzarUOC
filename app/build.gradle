@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    id 'com.google.gms.google-services'
 }
 
 android {
@@ -12,8 +13,8 @@ android {
         applicationId "com.uoc.juegoazaruoc"
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName "1.0"
+        versionCode 3
+        versionName "3.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,9 +37,21 @@ dependencies {
     implementation libs.activity
     implementation libs.constraintlayout
 
-    // RxJava 3 y RxAndroid para llamadas asíncronas con SQLite, Calendario y Ubicación
+    // RxJava 3 y RxAndroid para llamadas asíncronas
     implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
+
+    // Firebase (BoM + Auth + Realtime Database) y Google Sign-In
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+
+    // Retrofit + Moshi para llamadas REST y serialización JSON
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-moshi:2.11.0'
+    implementation 'com.squareup.moshi:moshi:1.15.2'
+    annotationProcessor 'com.squareup.moshi:moshi-kotlin-codegen:1.15.2'
 
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit

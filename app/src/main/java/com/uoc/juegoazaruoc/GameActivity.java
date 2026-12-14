@@ -44,6 +44,15 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -61,12 +70,17 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class GameActivity extends AppCompatActivity {
 
-    private TextView tvGameCoins, tvResultMessage;
+    private static final int LOSS_POT_INCREMENT = 10;
+
+    private TextView tvGameCoins, tvGameCommonPot, tvResultMessage;
     private ImageView ivReel1, ivReel2, ivReel3;
     private Button btnSpin, btnSaveScreenshot, btnSaveCalendar, btnGameToggleMusic;
 
     private SlotMachineGame gameLogic;
     private DatabaseHelper dbHelper;
+    private MultiplayerRepository multiplayerRepo;
+    private DatabaseReference potLiveRef;
+    private ValueEventListener potLiveListener;
     private ToneGenerator toneGenerator;
     private Ringtone victoryRingtone;
     private final Handler reelSoundHandler = new Handler(Looper.getMainLooper());
@@ -77,6 +91,22 @@ public class GameActivity extends AppCompatActivity {
     private String lastElapsedTime = "0.0s";
     private Bitmap pendingVictoryBitmap;
     private Location latestLocation = null;
+
+    private static class SpinSyncResult {
+        final boolean isWin;
+        final int potWon;
+        final int totalWin;
+        final int finalBalance;
+        final int currentPotAfterSpin;
+
+        SpinSyncResult(boolean isWin, int potWon, int totalWin, int finalBalance, int currentPotAfterSpin) {
+            this.isWin = isWin;
+            this.potWon = potWon;
+            this.totalWin = totalWin;
+            this.finalBalance = finalBalance;
+            this.currentPotAfterSpin = currentPotAfterSpin;
+        }
+    }
 
     private final int[] symbolDrawables = {
             R.drawable.symbol_cherry,
@@ -121,6 +151,7 @@ public class GameActivity extends AppCompatActivity {
         }
 
         tvGameCoins = findViewById(R.id.tvGameCoins);
+        tvGameCommonPot = findViewById(R.id.tvGameCommonPot);
         tvResultMessage = findViewById(R.id.tvResultMessage);
         ivReel1 = findViewById(R.id.ivReel1);
         ivReel2 = findViewById(R.id.ivReel2);
@@ -131,6 +162,8 @@ public class GameActivity extends AppCompatActivity {
         btnGameToggleMusic = findViewById(R.id.btnGameToggleMusic);
 
         dbHelper = new DatabaseHelper(this);
+        multiplayerRepo = new MultiplayerRepository();
+        potLiveRef = FirebaseDatabase.getInstance(RetrofitClient.BASE_URL).getReference("common_pot");
 
         try {
             toneGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 65);
@@ -151,7 +184,7 @@ public class GameActivity extends AppCompatActivity {
 
         solicitarPermisosIniciales();
         solicitarUbicacionActual();
-        cargarMonedasRx();
+        cargarDatosInicialesJuegoRx();
 
         btnSpin.setOnClickListener(v -> ejecutarTirada());
 
@@ -164,6 +197,42 @@ public class GameActivity extends AppCompatActivity {
         btnSaveCalendar.setOnClickListener(v ->
                 guardarVictoriaEnCalendarioRx(lastWinReward, gameLogic != null ? gameLogic.getCurrentCoins() : 0)
         );
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        iniciarEscuchaBoteEnVivo();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        detenerEscuchaBoteEnVivo();
+    }
+
+    private void iniciarEscuchaBoteEnVivo() {
+        if (potLiveRef == null) return;
+        potLiveListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                CommonPot pot = snapshot.getValue(CommonPot.class);
+                int amount = (pot != null) ? Math.max(0, pot.getAmount()) : 0;
+                actualizarBoteComunUI(amount);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        };
+        potLiveRef.addValueEventListener(potLiveListener);
+    }
+
+    private void detenerEscuchaBoteEnVivo() {
+        if (potLiveRef != null && potLiveListener != null) {
+            potLiveRef.removeEventListener(potLiveListener);
+            potLiveListener = null;
+        }
     }
 
     private void prepararTonoVictoria() {
@@ -195,6 +264,23 @@ public class GameActivity extends AppCompatActivity {
             intent.setAction(MusicService.ACTION_PLAY);
             startService(intent);
         }
+        actualizarBoteDesdeRestRx();
+    }
+
+    private void actualizarBoteDesdeRestRx() {
+        disposables.add(
+                Single.fromCallable(() -> multiplayerRepo.fetchCommonPotAsync())
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(
+                                this::actualizarBoteComunUI,
+                                ignored -> { }
+                        )
+        );
+    }
+
+    private void actualizarBoteComunUI(int amount) {
+        tvGameCommonPot.setText(getString(R.string.common_pot_label, Math.max(0, amount)));
     }
 
     private void actualizarBotonMusica() {
@@ -323,15 +409,20 @@ public class GameActivity extends AppCompatActivity {
         return bestLocation;
     }
 
-    private void cargarMonedasRx() {
+    private void cargarDatosInicialesJuegoRx() {
         disposables.add(
-                Single.fromCallable(() -> dbHelper.getPlayerCoins())
+                Single.fromCallable(() -> {
+                            int coins = dbHelper.getPlayerCoins();
+                            int pot = multiplayerRepo.fetchCommonPotAsync();
+                            return new int[]{coins, pot};
+                        })
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(
-                                coins -> {
-                                    gameLogic = new SlotMachineGame(coins);
+                                values -> {
+                                    gameLogic = new SlotMachineGame(values[0]);
                                     actualizarMarcadorUI();
+                                    actualizarBoteComunUI(values[1]);
                                 },
                                 throwable -> Toast.makeText(this, getString(R.string.db_error), Toast.LENGTH_SHORT).show()
                         )
@@ -354,10 +445,10 @@ public class GameActivity extends AppCompatActivity {
         spinStartTimeMs = System.currentTimeMillis();
 
         int[] resultadoRodillos = gameLogic.spinReels();
-        int premio = gameLogic.calculateReward(resultadoRodillos);
-        int saldoFinal = gameLogic.getCurrentCoins();
+        int premioBase = gameLogic.calculateReward(resultadoRodillos);
+        int saldoTrasTirada = gameLogic.getCurrentCoins();
 
-        animarRodillos(resultadoRodillos, premio, saldoFinal);
+        animarRodillos(resultadoRodillos, premioBase, saldoTrasTirada);
     }
 
     private void iniciarSonidoRodillosRalentizado(long totalDurationMs) {
@@ -425,7 +516,7 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    private void animarRodillos(int[] resultado, int premio, int saldoFinal) {
+    private void animarRodillos(int[] resultado, int premioBase, int saldoTrasTirada) {
         ObjectAnimator anim1 = ObjectAnimator.ofFloat(ivReel1, "rotationY", 0f, 720f);
         ObjectAnimator anim2 = ObjectAnimator.ofFloat(ivReel2, "rotationY", 0f, 720f);
         ObjectAnimator anim3 = ObjectAnimator.ofFloat(ivReel3, "rotationY", 0f, 720f);
@@ -445,43 +536,84 @@ public class GameActivity extends AppCompatActivity {
                 ivReel2.setImageResource(symbolDrawables[resultado[1]]);
                 ivReel3.setImageResource(symbolDrawables[resultado[2]]);
 
-                actualizarMarcadorUI();
-
                 long durationMs = Math.max(100L, System.currentTimeMillis() - spinStartTimeMs);
                 lastElapsedTime = String.format(Locale.US, "%.2fs", durationMs / 1000.0);
 
-                if (premio > 0) {
-                    lastWinReward = premio;
-                    tvResultMessage.setText(getString(R.string.game_win, premio, lastElapsedTime));
-                    btnSaveScreenshot.setEnabled(true);
-                    btnSaveCalendar.setEnabled(true);
-                    dispararAlertaVictoriaDispositivo();
-                    NotificationHelper.showVictoryNotification(GameActivity.this, premio, lastElapsedTime, saldoFinal);
-                } else {
-                    if (toneGenerator != null) {
-                        toneGenerator.startTone(ToneGenerator.TONE_PROP_NACK, 180);
-                    }
-                    tvResultMessage.setText(getString(R.string.game_lose));
-                }
-
-                btnSpin.setEnabled(true);
+                tvResultMessage.setText(getString(R.string.syncing_result));
 
                 String fechaActual = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault()).format(new Date());
-                String resumenDB = (premio > 0) ? ("+" + premio) : "0";
                 Location locSnapshot = latestLocation;
 
                 disposables.add(
-                        Single.fromCallable(() -> resolverUbicacionLegible(locSnapshot))
+                        Single.fromCallable(() -> {
+                                    String ubicacionLegible = resolverUbicacionLegible(locSnapshot);
+                                    if (premioBase > 0) {
+                                        int potWon = multiplayerRepo.claimAndResetCommonPotAsync();
+                                        int totalWin = premioBase + potWon;
+                                        int finalBalance = saldoTrasTirada + potWon;
+
+                                        dbHelper.updatePlayerCoins(finalBalance);
+                                        dbHelper.insertPartida(new Partida(fechaActual, finalBalance, "+" + totalWin, ubicacionLegible));
+                                        multiplayerRepo.saveVictoryScoreAsync(finalBalance, totalWin, fechaActual, ubicacionLegible);
+
+                                        return new SpinSyncResult(true, potWon, totalWin, finalBalance, 0);
+                                    } else {
+                                        int updatedPot = multiplayerRepo.addLossToCommonPotAsync(LOSS_POT_INCREMENT);
+
+                                        dbHelper.updatePlayerCoins(saldoTrasTirada);
+                                        dbHelper.insertPartida(new Partida(fechaActual, saldoTrasTirada, "0", ubicacionLegible));
+
+                                        return new SpinSyncResult(false, 0, 0, saldoTrasTirada, updatedPot);
+                                    }
+                                })
                                 .subscribeOn(Schedulers.io())
                                 .observeOn(AndroidSchedulers.mainThread())
                                 .subscribe(
-                                        ubicacionLegible -> {
-                                            Partida nuevaPartida = new Partida(fechaActual, saldoFinal, resumenDB, ubicacionLegible);
-                                            guardarPartidaRx(nuevaPartida, saldoFinal);
+                                        syncRes -> {
+                                            gameLogic.setCurrentCoins(syncRes.finalBalance);
+                                            actualizarMarcadorUI();
+                                            actualizarBoteComunUI(syncRes.currentPotAfterSpin);
+
+                                            if (syncRes.isWin) {
+                                                lastWinReward = syncRes.totalWin;
+                                                if (syncRes.potWon > 0) {
+                                                    tvResultMessage.setText(getString(
+                                                            R.string.game_win_with_pot,
+                                                            syncRes.totalWin,
+                                                            syncRes.potWon,
+                                                            lastElapsedTime
+                                                    ));
+                                                } else {
+                                                    tvResultMessage.setText(getString(
+                                                            R.string.game_win,
+                                                            syncRes.totalWin,
+                                                            lastElapsedTime
+                                                    ));
+                                                }
+                                                btnSaveScreenshot.setEnabled(true);
+                                                btnSaveCalendar.setEnabled(true);
+                                                dispararAlertaVictoriaDispositivo();
+                                                NotificationHelper.showVictoryNotification(
+                                                        GameActivity.this,
+                                                        syncRes.totalWin,
+                                                        lastElapsedTime,
+                                                        syncRes.finalBalance
+                                                );
+                                            } else {
+                                                if (toneGenerator != null) {
+                                                    toneGenerator.startTone(ToneGenerator.TONE_PROP_NACK, 180);
+                                                }
+                                                tvResultMessage.setText(getString(
+                                                        R.string.game_lose_with_pot,
+                                                        syncRes.currentPotAfterSpin
+                                                ));
+                                            }
+                                            btnSpin.setEnabled(true);
                                         },
                                         err -> {
-                                            Partida nuevaPartida = new Partida(fechaActual, saldoFinal, resumenDB, getString(R.string.location_unavailable));
-                                            guardarPartidaRx(nuevaPartida, saldoFinal);
+                                            actualizarMarcadorUI();
+                                            tvResultMessage.setText(getString(R.string.firebase_error));
+                                            btnSpin.setEnabled(true);
                                         }
                                 )
                 );
@@ -557,21 +689,6 @@ public class GameActivity extends AppCompatActivity {
         );
     }
 
-    private void guardarPartidaRx(Partida partida, int nuevoSaldo) {
-        disposables.add(
-                Completable.fromAction(() -> {
-                            dbHelper.updatePlayerCoins(nuevoSaldo);
-                            dbHelper.insertPartida(partida);
-                        })
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe(
-                                () -> { },
-                                throwable -> Toast.makeText(this, getString(R.string.db_error), Toast.LENGTH_SHORT).show()
-                        )
-        );
-    }
-
     private void actualizarMarcadorUI() {
         tvGameCoins.setText(getString(R.string.game_balance, gameLogic.getCurrentCoins()));
     }
@@ -598,6 +715,9 @@ public class GameActivity extends AppCompatActivity {
         } else if (id == R.id.menu_reset_coins) {
             recargarMonedasRx();
             return true;
+        } else if (id == R.id.menu_logout) {
+            cerrarSesionGoogle();
+            return true;
         } else if (id == R.id.menu_exit) {
             MusicState.setMusicEnabled(false);
             stopService(new Intent(this, MusicService.class));
@@ -605,6 +725,23 @@ public class GameActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void cerrarSesionGoogle() {
+        MusicState.setMusicEnabled(false);
+        stopService(new Intent(this, MusicService.class));
+        FirebaseAuth.getInstance().signOut();
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build();
+        GoogleSignIn.getClient(this, gso).signOut().addOnCompleteListener(task -> {
+            Toast.makeText(this, getString(R.string.logout_success), Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(GameActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
     }
 
     private void recargarMonedasRx() {
@@ -625,6 +762,7 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        detenerEscuchaBoteEnVivo();
         reelSoundHandler.removeCallbacksAndMessages(null);
         disposables.clear();
         if (victoryRingtone != null) {

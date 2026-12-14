@@ -67,6 +67,11 @@ public class HelpActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         actualizarBotonMusica();
+        if (MusicState.isMusicEnabled()) {
+            Intent intent = new Intent(this, MusicService.class);
+            intent.setAction(MusicService.ACTION_PLAY);
+            startService(intent);
+        }
     }
 
     private void actualizarBotonMusica() {

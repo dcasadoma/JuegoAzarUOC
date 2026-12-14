@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "960371127202",
+    "firebase_url": "https://luckyuocmultiplayer-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "luckyuocmultiplayer",
+    "storage_bucket": "luckyuocmultiplayer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:960371127202:android:24363b6a539b63f97238fb",
+        "android_client_info": {
+          "package_name": "com.uoc.juegoazaruoc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "960371127202-er8lc7btfl2icr8tuq4k0vbqprpmjusr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.uoc.juegoazaruoc",
+            "certificate_hash": "83f5fc55c6fd5cb7779432eb1c3118269f769b2b"
+          }
+        },
+        {
+          "client_id": "960371127202-ucp1n14ie4sbnl1f527gt63fej1h3obd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCp1x47k7fLp64Ke08qHL57Ruu8sjfUqFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "960371127202-ucp1n14ie4sbnl1f527gt63fej1h3obd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

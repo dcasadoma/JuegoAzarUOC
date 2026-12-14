@@ -1,14 +1,32 @@
 <resources>
     <string name="app_name">JuegoAzarUOC</string>
+    <string name="title_login">Multiplayer Login - Lucky UOC</string>
     <string name="title_home">Home - Lucky UOC</string>
     <string name="title_game">Game Room</string>
     <string name="title_help">Help</string>
 
     <string name="welcome_title">LUCKY UOC CASINO</string>
+    <string name="login_subtitle">Sign in with your Google account to compete in the global Top 10 and win the Common Prize pot.</string>
+    <string name="btn_google_signin">🔐 Sign in with Google</string>
+    <string name="login_loading">Connecting to Firebase...</string>
+    <string name="login_success">Welcome, %1$s!</string>
+    <string name="login_error">Google Sign-In error: %1$s</string>
+    <string name="player_logged_as">👤 Player: %1$s</string>
+
+    <string name="common_pot_loading">💰 Common Prize: Loading...</string>
+    <string name="common_pot_label">💰 Common Prize: %1$d coins</string>
+    <string name="syncing_result">Syncing with Firebase...</string>
+    <string name="firebase_error">Firebase connection error</string>
+
     <string name="coins_loading">Available coins: Loading...</string>
     <string name="coins_available">Available coins: %1$d</string>
     <string name="btn_play">PLAY NOW!</string>
-    <string name="history_title">🏆 Top Scores &amp; History (SQLite + RxJava):</string>
+    <string name="history_title">🏆 Leaderboard &amp; Scores:</string>
+    <string name="tab_top_ten">🌍 Global Top 10</string>
+    <string name="tab_local_history">📱 Local SQLite</string>
+    <string name="btn_refresh">🔄</string>
+    <string name="top_ten_empty">No wins in the global Top 10 yet. Be the first!</string>
+    <string name="top_ten_item">#%1$d 👤 %2$s | 🏆 %3$d (+%4$d) | 📍 %5$s</string>
     <string name="history_empty">No games recorded yet. Play your first game!</string>
     <string name="history_item">📅 %1$s | 🏆 Balance: %2$d (%3$s) | 📍 %4$s</string>
 
@@ -16,7 +34,9 @@
     <string name="game_prompt">Tap SPIN to try your luck!\n(Cost: 10 coins)</string>
     <string name="game_spinning">Spinning reels...</string>
     <string name="game_win">🎉 WIN! You earned +%1$d coins (Time: %2$s)</string>
+    <string name="game_win_with_pot">🎉 JACKPOT POT! +%1$d coins (+%2$d Common Prize) | %3$s</string>
     <string name="game_lose">❌ No win (-10 coins). Keep trying!</string>
+    <string name="game_lose_with_pot">❌ No win (-10 coins). +10 added to Common Prize (%1$d)!</string>
     <string name="game_no_coins">Out of coins! Recharge from the menu.</string>
     <string name="btn_spin">🎰 SPIN REELS (-10 COINS)</string>
 
@@ -31,7 +51,9 @@
     <string name="menu_help">Help (WebView)</string>
     <string name="menu_language">Language</string>
     <string name="menu_reset_coins">Recharge 100 Coins</string>
+    <string name="menu_logout">Sign out (Google)</string>
     <string name="menu_exit">Exit App</string>
+    <string name="logout_success">Signed out successfully</string>
 
     <string name="lang_system">System language</string>
     <string name="lang_es">Spanish</string>

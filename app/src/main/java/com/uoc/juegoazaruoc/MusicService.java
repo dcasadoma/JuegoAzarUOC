@@ -47,9 +47,10 @@ public class MusicService extends Service {
             case AudioManager.AUDIOFOCUS_GAIN:
                 if (mediaPlayer != null) {
                     mediaPlayer.setVolume(0.7f, 0.7f);
-                    if (userEnabledMusic && !pausedByBackground && pausedByFocusLoss) {
+                    if (MusicState.isMusicEnabled() && userEnabledMusic && !pausedByBackground && pausedByFocusLoss) {
                         pausedByFocusLoss = false;
-                        if (requestFocus()) {
+                        requestFocus();
+                        if (!mediaPlayer.isPlaying()) {
                             mediaPlayer.start();
                         }
                     }
@@ -137,18 +138,31 @@ public class MusicService extends Service {
 
     private void startPlayback() {
         userEnabledMusic = true;
+        MusicState.setMusicEnabled(true);
         pausedByFocusLoss = false;
         pausedByBackground = false;
         if (mediaPlayer == null) {
             prepareDefaultPlayer();
         }
-        if (mediaPlayer != null && requestFocus() && !mediaPlayer.isPlaying()) {
-            mediaPlayer.start();
+        requestFocus();
+        if (mediaPlayer != null) {
+            mediaPlayer.setLooping(true);
+            mediaPlayer.setVolume(0.7f, 0.7f);
+            if (!mediaPlayer.isPlaying()) {
+                try {
+                    mediaPlayer.start();
+                } catch (IllegalStateException e) {
+                    prepareDefaultPlayer();
+                    if (mediaPlayer != null && !mediaPlayer.isPlaying()) {
+                        mediaPlayer.start();
+                    }
+                }
+            }
         }
     }
 
     private void pauseForBackground() {
-        if (userEnabledMusic && mediaPlayer != null && mediaPlayer.isPlaying()) {
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
             pausedByBackground = true;
             mediaPlayer.pause();
             abandonFocus();
@@ -156,13 +170,27 @@ public class MusicService extends Service {
     }
 
     private void resumeFromBackground() {
-        if (userEnabledMusic && pausedByBackground) {
-            pausedByBackground = false;
-            if (mediaPlayer == null) {
-                prepareDefaultPlayer();
-            }
-            if (mediaPlayer != null && requestFocus() && !mediaPlayer.isPlaying()) {
-                mediaPlayer.start();
+        if (!MusicState.isMusicEnabled() || !userEnabledMusic) {
+            return;
+        }
+        pausedByBackground = false;
+        pausedByFocusLoss = false;
+        if (mediaPlayer == null) {
+            prepareDefaultPlayer();
+        }
+        requestFocus();
+        if (mediaPlayer != null) {
+            mediaPlayer.setLooping(true);
+            mediaPlayer.setVolume(0.7f, 0.7f);
+            if (!mediaPlayer.isPlaying()) {
+                try {
+                    mediaPlayer.start();
+                } catch (IllegalStateException e) {
+                    prepareDefaultPlayer();
+                    if (mediaPlayer != null && !mediaPlayer.isPlaying()) {
+                        mediaPlayer.start();
+                    }
+                }
             }
         }
     }
@@ -175,6 +203,7 @@ public class MusicService extends Service {
 
     private void stopPlayback() {
         userEnabledMusic = false;
+        MusicState.setMusicEnabled(false);
         pausedByFocusLoss = false;
         pausedByBackground = false;
         pausePlayback();
@@ -198,7 +227,7 @@ public class MusicService extends Service {
                 if (uriStr != null) {
                     customTrackUri = Uri.parse(uriStr);
                     prepareDefaultPlayer();
-                    if (userEnabledMusic) {
+                    if (MusicState.isMusicEnabled()) {
                         startPlayback();
                     }
                 }
